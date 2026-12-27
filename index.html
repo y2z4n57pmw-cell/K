@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas! ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes / Pacifico for festive heading, Quicksand for cozy body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- QRCode.js for client-side QR code generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        /* Custom Fonts & Base Styles */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 45%, #312e81 80%, #1e3a5f 100%);
+            min-height: 100vh;
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-festive {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Snow Canvas */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Twinkling Stars */
+        .star-twinkle {
+            position: fixed;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: twinkle var(--duration, 3s) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Cozy Bokeh Lights */
+        .bokeh {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(24px);
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.25;
+            animation: floatBokeh 12s infinite alternate ease-in-out;
+        }
+
+        @keyframes floatBokeh {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(20px, -25px) scale(1.1); }
+        }
+
+        /* Snowman Idle Sway & Bounce */
+        .snowman-sway {
+            transform-origin: bottom center;
+            animation: sway 4s ease-in-out infinite;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-2.5deg) translateY(0px); }
+            50% { transform: rotate(2.5deg) translateY(-3px); }
+        }
+
+        /* Scarf flutter */
+        .scarf-tail {
+            transform-origin: top left;
+            animation: flutter 3s ease-in-out infinite;
+        }
+
+        @keyframes flutter {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(6deg); }
+        }
+
+        /* Tree Star Glow */
+        .tree-star {
+            transform-origin: center;
+            animation: starPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes starPulse {
+            0%, 100% { filter: drop-shadow(0 0 6px #fde047); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 14px #facc15); transform: scale(1.12); }
+        }
+
+        /* Ornament Glow */
+        .ornament-glow {
+            animation: ornamentBlink var(--blink-dur, 2.5s) infinite ease-in-out;
+        }
+
+        @keyframes ornamentBlink {
+            0%, 100% { filter: brightness(0.95); }
+            50% { filter: brightness(1.4) drop-shadow(0 0 5px currentColor); }
+        }
+
+        /* Frosted Cream Card */
+        .greeting-card {
+            background: rgba(255, 250, 244, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45), 0 0 30px rgba(253, 224, 71, 0.12);
+        }
+
+        /* Envelope Intro Styles */
+        #envelope-screen {
+            transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s;
+        }
+
+        #envelope-screen.opened {
+            opacity: 0;
+            transform: scale(1.08);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-float {
+            animation: envFloat 3.2s ease-in-out infinite;
+        }
+
+        @keyframes envFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Main Card Entrance */
+        #card-container {
+            transition: opacity 1s ease 0.2s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+        }
+
+        #card-container.hidden-card {
+            opacity: 0;
+            transform: translateY(35px) scale(0.96);
+        }
+
+        #card-container.visible-card {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Tap Sparkle Effect */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 16px;
+            animation: sparklePop 0.9s forwards ease-out;
+        }
+
+        @keyframes sparklePop {
+            0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2) rotate(45deg); opacity: 0; }
+        }
+
+        /* Subtle Custom Scrollbar for small screens */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center min-h-screen py-8 px-4 sm:px-6">
+
+    <!-- Soft Bokeh Background Glows -->
+    <div class="bokeh bg-amber-300 w-48 h-48 top-10 left-[-30px]"></div>
+    <div class="bokeh bg-rose-300 w-56 h-56 bottom-16 right-[-40px]" style="animation-delay: -4s;"></div>
+    <div class="bokeh bg-sky-300 w-64 h-64 top-1/2 left-1/3" style="animation-delay: -7s;"></div>
+
+    <!-- Container for twinkling stars -->
+    <div id="stars-container"></div>
+
+    <!-- Falling Snowflakes Canvas -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Discreet Top-Right Action Controls -->
+    <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
+        <button id="replay-btn" title="Send Snow Burst & Replay"
+            class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/25 rounded-full px-3 py-2 text-xs sm:text-sm font-medium shadow-lg transition transform active:scale-95">
+            <span>❄️</span>
+            <span class="hidden sm:inline">Snow Burst</span>
+        </button>
+        <button id="open-qr-btn" title="Show QR Code to Share"
+            class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/25 rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium shadow-lg transition transform active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
+            <span>QR Code</span>
+        </button>
+    </div>
+
+    <!-- Envelope Intro Screen -->
+    <div id="envelope-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-4 text-center"
+         style="background: radial-gradient(circle at center, rgba(30, 58, 138, 0.85) 0%, rgba(15, 23, 42, 0.96) 100%); backdrop-filter: blur(8px);">
+        <div class="envelope-float cursor-pointer group" id="open-envelope-trigger">
+            <!-- Cute SVG Envelope -->
+            <div class="relative w-64 sm:w-72 mx-auto drop-shadow-2xl">
+                <svg viewBox="0 0 260 175" class="w-full h-auto">
+                    <!-- Envelope Body -->
+                    <rect x="8" y="18" width="244" height="148" rx="16" fill="#fff7ed" stroke="#fed7aa" stroke-width="3"/>
+                    <!-- Inner decorative flap lines -->
+                    <path d="M12 22 L130 102 L248 22" fill="none" stroke="#fdba74" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M12 162 L98 92 M248 162 L162 92" fill="none" stroke="#fed7aa" stroke-width="2"/>
+                    <!-- Top Flap -->
+                    <path d="M10 24 Q130 12 250 24 L130 108 Z" fill="#fef3c7" stroke="#fcd34d" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- Wax Seal Heart -->
+                    <circle cx="130" cy="96" r="22" fill="#dc2626" class="group-hover:fill-rose-600 transition-colors"/>
+                    <circle cx="130" cy="96" r="18" fill="none" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="3 2"/>
+                    <path d="M130 104 C130 104 120 97 120 91 C120 87 123 85 126 85 C128 85 129.5 86.5 130 88 C130.5 86.5 132 85 134 85 C137 85 140 87 140 91 C140 97 130 104 130 104 Z" fill="#ffffff"/>
+                </svg>
+                <!-- Cute Mini Holly Accent -->
+                <div class="absolute -top-3 -right-2 text-3xl select-none transform rotate-12">🎄</div>
+                <div class="absolute -bottom-2 -left-2 text-2xl select-none transform -rotate-12">✨</div>
+            </div>
+
+            <h2 class="font-festive text-4xl sm:text-5xl text-amber-200 mt-6 drop-shadow">A Little Christmas Note</h2>
+            <p class="text-sky-100/90 text-sm sm:text-base mt-2 font-medium tracking-wide">Tap the envelope to open your card</p>
+            <button class="mt-5 px-6 py-2.5 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-semibold rounded-full shadow-lg shadow-red-900/40 transition transform group-hover:scale-105 active:scale-95 text-sm sm:text-base">
+                Open Your Card ❤️
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Greeting Card Scene -->
+    <main id="card-container" class="hidden-card relative z-10 w-full max-w-xl mx-auto my-auto">
+
+        <!-- Cute Christmas Illustrations Row (Perched gently above the card) -->
+        <div class="flex items-end justify-center gap-4 sm:gap-8 -mb-5 relative z-20 px-4 pointer-events-none select-none">
+
+            <!-- Cute Snowman SVG -->
+            <div class="snowman-sway w-28 sm:w-32 drop-shadow-xl">
+                <svg viewBox="0 0 140 165" class="w-full h-auto overflow-visible">
+                    <!-- Soft Ground Shadow -->
+                    <ellipse cx="70" cy="154" rx="44" ry="8" fill="rgba(15, 23, 42, 0.28)"/>
+                    <!-- Left Stick Arm -->
+                    <path d="M36 96 L12 80 M20 85 L16 74 M23 87 L11 89" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    <!-- Right Stick Arm -->
+                    <path d="M104 96 L126 78 M117 86 L121 74 M115 87 L128 85" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    <!-- Bottom Body -->
+                    <circle cx="70" cy="116" r="38" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <!-- Cozy Buttons -->
+                    <circle cx="70" cy="108" r="3.2" fill="#334155"/>
+                    <circle cx="70" cy="122" r="3.2" fill="#334155"/>
+                    <circle cx="70" cy="136" r="3.2" fill="#334155"/>
+                    <!-- Head -->
+                    <circle cx="70" cy="64" r="27" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                    <!-- Rosy Cheeks -->
+                    <ellipse cx="54" cy="70" rx="5.5" ry="3.5" fill="#fda4af" opacity="0.75"/>
+                    <ellipse cx="86" cy="70" rx="5.5" ry="3.5" fill="#fda4af" opacity="0.75"/>
+                    <!-- Cute Eyes -->
+                    <circle cx="60" cy="59" r="3" fill="#1e293b"/>
+                    <circle cx="59" cy="58" r="1" fill="#ffffff"/>
+                    <circle cx="80" cy="59" r="3" fill="#1e293b"/>
+                    <circle cx="79" cy="58" r="1" fill="#ffffff"/>
+                    <!-- Carrot Nose -->
+                    <path d="M68 64 L92 67 L68 71 Z" fill="#f97316"/>
+                    <path d="M74 65.5 L74 69.5 M81 66 L81 69" stroke="#ea580c" stroke-width="1" opacity="0.6"/>
+                    <!-- Sweet Smile -->
+                    <path d="M62 76 Q70 82 78 76" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Knitted Scarf -->
+                    <path d="M46 84 Q70 95 94 84 Q96 92 70 100 Q44 92 46 84 Z" fill="#dc2626"/>
+                    <!-- Green Scarf Stripes -->
+                    <path d="M58 89 Q60 94 59 97 M70 91 Q70 96 70 99 M82 89 Q80 94 81 97" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Scarf Tail -->
+                    <g class="scarf-tail">
+                        <path d="M80 92 L89 121 L75 123 L72 95 Z" fill="#dc2626"/>
+                        <path d="M74 114 L87 112" stroke="#16a34a" stroke-width="3"/>
+                        <path d="M75 123 L74 128 M80 122 L80 127 M85 121 L86 126" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    <!-- Cozy Top Hat / Beanie -->
+                    <path d="M46 46 Q70 18 94 46 Z" fill="#16a34a"/>
+                    <rect x="42" y="42" width="56" height="10" rx="5" fill="#dc2626"/>
+                    <!-- Fluffy Pom-Pom -->
+                    <circle cx="70" cy="20" r="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <!-- Cute Christmas Tree with Ornaments & Presents SVG -->
+            <div class="w-36 sm:w-40 drop-shadow-xl">
+                <svg viewBox="0 0 170 190" class="w-full h-auto overflow-visible">
+                    <!-- Ground Shadow -->
+                    <ellipse cx="85" cy="178" rx="58" ry="9" fill="rgba(15, 23, 42, 0.28)"/>
+                    <!-- Trunk -->
+                    <rect x="73" y="148" width="24" height="28" rx="4" fill="#78350f"/>
+                    <!-- Tree Tiers (Bottom to Top) -->
+                    <path d="M85 88 L22 156 Q85 168 148 156 Z" fill="#15803d"/>
+                    <path d="M85 56 L34 118 Q85 130 136 118 Z" fill="#16a34a"/>
+                    <path d="M85 26 L48 82 Q85 92 122 82 Z" fill="#22c55e"/>
+                    <!-- Soft Snow Edges on Tree -->
+                    <path d="M48 82 Q66 89 85 84 Q104 89 122 82" fill="none" stroke="#f0fdf4" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M34 118 Q60 126 85 121 Q110 126 136 118" fill="none" stroke="#f0fdf4" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+                    <!-- Gold Garlands / Tinsel -->
+                    <path d="M62 66 Q85 78 108 66" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                    <path d="M49 102 Q85 118 121 102" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                    <path d="M38 140 Q85 156 132 140" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                    <!-- Twinkling Star on Top -->
+                    <g class="tree-star" style="transform-origin: 85px 22px;">
+                        <polygon points="85,6 89.5,16 100.5,16.5 92,23.5 95,34 85,28 75,34 78,23.5 69.5,16.5 80.5,16" fill="#facc15" stroke="#fef08a" stroke-width="1"/>
+                    </g>
+                    <!-- Colorful Glowing Ornaments -->
+                    <circle cx="72" cy="58" r="5" fill="#f43f5e" class="ornament-glow" style="color:#f43f5e; --blink-dur: 2.1s;"/>
+                    <circle cx="96" cy="70" r="4.5" fill="#38bdf8" class="ornament-glow" style="color:#38bdf8; --blink-dur: 2.8s;"/>
+                    <circle cx="62" cy="96" r="5.5" fill="#fbbf24" class="ornament-glow" style="color:#fbbf24; --blink-dur: 2.4s;"/>
+                    <circle cx="88" cy="94" r="5" fill="#e879f9" class="ornament-glow" style="color:#e879f9; --blink-dur: 3.1s;"/>
+                    <circle cx="112" cy="108" r="5" fill="#f43f5e" class="ornament-glow" style="color:#f43f5e; --blink-dur: 2.2s;"/>
+                    <circle cx="50" cy="134" r="5.5" fill="#38bdf8" class="ornament-glow" style="color:#38bdf8; --blink-dur: 2.7s;"/>
+                    <circle cx="76" cy="138" r="5.5" fill="#f43f5e" class="ornament-glow" style="color:#f43f5e; --blink-dur: 2.0s;"/>
+                    <circle cx="104" cy="136" r="5.5" fill="#fbbf24" class="ornament-glow" style="color:#fbbf24; --blink-dur: 2.9s;"/>
+                    <circle cx="126" cy="146" r="4.5" fill="#e879f9" class="ornament-glow" style="color:#e879f9; --blink-dur: 2.5s;"/>
+                    <!-- Little Presents under the tree -->
+                    <!-- Left Red Present -->
+                    <rect x="34" y="156" width="26" height="22" rx="3" fill="#e11d48"/>
+                    <rect x="44.5" y="156" width="5" height="22" fill="#fde047"/>
+                    <rect x="34" y="164.5" width="26" height="5" fill="#fde047"/>
+                    <circle cx="44" cy="154" r="3" fill="#fde047"/>
+                    <circle cx="50" cy="154" r="3" fill="#fde047"/>
+                    <!-- Right Blue Present -->
+                    <rect x="108" y="158" width="28" height="20" rx="3" fill="#3b82f6"/>
+                    <rect x="119.5" y="158" width="5" height="20" fill="#fca5a5"/>
+                    <rect x="108" y="165.5" width="28" height="5" fill="#fca5a5"/>
+                    <circle cx="119" cy="156" r="3" fill="#fca5a5"/>
+                    <circle cx="125" cy="156" r="3" fill="#fca5a5"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- The Cozy Greeting Card -->
+        <article class="greeting-card rounded-3xl px-6 py-8 sm:px-10 sm:py-10 relative overflow-hidden">
+            <!-- Subtle corner holiday accents -->
+            <div class="absolute top-3 left-4 text-rose-400/50 text-lg select-none">✧</div>
+            <div class="absolute top-3 right-4 text-amber-400/60 text-lg select-none">✧</div>
+            <div class="absolute bottom-3 left-4 text-emerald-500/40 text-lg select-none">❄</div>
+            <div class="absolute bottom-3 right-4 text-emerald-500/40 text-lg select-none">❄</div>
+
+            <!-- Decorative Top Divider -->
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <span class="h-px w-10 bg-rose-300/70 rounded-full"></span>
+                <span class="text-rose-500 text-sm">🎄</span>
+                <span class="h-px w-10 bg-rose-300/70 rounded-full"></span>
+            </div>
+
+            <!-- Heading -->
+            <h1 class="font-festive text-5xl sm:text-6xl text-center text-red-700 leading-tight drop-shadow-sm mb-6">
+                Merry Christmas! <span class="text-3xl sm:text-4xl align-middle">❤️</span>
+            </h1>
+
+            <!-- Exact Heartfelt Message -->
+            <div class="space-y-4 text-slate-700 text-[15px] sm:text-base leading-relaxed font-medium text-center sm:text-left">
+                <p>
+                    I just wanted to tell you how grateful I am to have you in my life. You are genuinely one of the kindest people, and I appreciate your presence more than you know. Thank you for all the ways you've helped me and for being such a lovely part of my days. I'm truly grateful that I got to know you.
+                </p>
+                <p>
+                    I'll always cherish our little memories, from cooking together and balcony gossips to studying and all the moments in between. I hope we get to make so many more memories together!
+                </p>
+                <p class="text-slate-800 font-semibold">
+                    I genuinely wish you a life full of happiness, love, success, and everything your heart hopes for. You deserve nothing but the best. Merry Christmas, and wishing you the happiest, most beautiful New Year! ❤️
+                </p>
+            </div>
+
+            <!-- Bottom Festive Sign-off & Interactive Touch -->
+            <div class="mt-8 pt-5 border-t border-amber-200/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm text-amber-800/80 font-medium">✨ Tap anywhere for a little sparkle</span>
+                <button id="reclose-envelope-btn"
+                    class="text-xs text-rose-600 hover:text-rose-700 font-semibold underline underline-offset-4 transition">
+                    Replay Envelope Intro
+                </button>
+            </div>
+        </article>
+    </main>
+
+    <!-- QR Code Modal -->
+    <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-amber-100 transform transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span>📱</span> Share This Card
+                </h3>
+                <button id="close-qr-btn" class="text-slate-400 hover:text-slate-600 rounded-full p-1 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-4">
+                Scan this QR code with a phone camera to open the Christmas card!
+            </p>
+
+            <!-- QR Code Canvas Container -->
+            <div class="bg-amber-50/70 p-4 rounded-2xl inline-flex items-center justify-center border border-amber-200/60 shadow-inner mb-4">
+                <div id="qrcode"></div>
+            </div>
+
+            <p class="text-[11px] text-amber-800 bg-amber-100/70 rounded-xl p-2.5 mb-4 leading-snug">
+                <strong>Tip:</strong> Host this page online (e.g., GitHub Pages or Netlify) before downloading the QR code so it works on any phone.
+            </p>
+
+            <div class="flex gap-2">
+                <button id="download-qr-btn"
+                    class="flex-1 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md transition active:scale-95 text-sm">
+                    Download QR
+                </button>
+                <button id="copy-link-btn"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl transition active:scale-95 text-sm">
+                    Copy Link
+                </button>
+            </div>
+            <p id="copy-feedback" class="text-xs text-emerald-600 font-semibold mt-2 h-4 opacity-0 transition-opacity">Link copied! ✨</p>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. TWINKLING STARS BACKGROUND
+        ========================================================= */
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            const starCount = 45;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-twinkle';
+                const size = Math.random() * 2.5 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                container.appendChild(star);
+            }
+        }
+
+        /* =========================================================
+           2. SMOOTH FALLING SNOWFLAKES (HTML5 CANVAS)
+        ========================================================= */
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let snowflakes = [];
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        class Snowflake {
+            constructor(isBurst = false) {
+                this.reset(isBurst);
+            }
+            reset(isBurst = false) {
+                this.x = Math.random() * width;
+                this.y = isBurst ? Math.random() * (height * 0.25) - 20 : Math.random() * height;
+                this.radius = Math.random() * 2.8 + 1;
+                this.speedY = isBurst ? Math.random() * 2.2 + 1.1 : Math.random() * 0.9 + 0.35;
+                this.speedX = Math.random() * 0.6 - 0.3;
+                this.opacity = Math.random() * 0.65 + 0.25;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = Math.random() * 0.02 + 0.008;
+            }
+            update() {
+                this.wobble += this.wobbleSpeed;
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.wobble) * 0.35;
+
+                if (this.y > height + 10) {
+                    this.y = -10;
+                    this.x = Math.random() * width;
+                    this.speedY = Math.random() * 0.9 + 0.35; // gentle steady fall
+                }
+                if (this.x > width + 10) this.x = -10;
+                if (this.x < -10) this.x = width + 10;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initSnow() {
+            resizeCanvas();
+            snowflakes = [];
+            const count = Math.min(95, Math.floor((width * height) / 11000));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push(new Snowflake(false));
+            }
+        }
+
+        function triggerSnowBurst() {
+            for (let i = 0; i < 35; i++) {
+                snowflakes.push(new Snowflake(true));
+            }
+            // Keep max count reasonable
+            if (snowflakes.length > 180) {
+                snowflakes.splice(0, 35);
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, width, height);
+            for (let flake of snowflakes) {
+                flake.update();
+                flake.draw();
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        /* =========================================================
+           3. ENVELOPE INTRO & REPLAY LOGIC
+        ========================================================= */
+        const envelopeScreen = document.getElementById('envelope-screen');
+        const cardContainer = document.getElementById('card-container');
+        const openEnvelopeTrigger = document.getElementById('open-envelope-trigger');
+        const recloseEnvelopeBtn = document.getElementById('reclose-envelope-btn');
+        const replayBtn = document.getElementById('replay-btn');
+
+        function openCard() {
+            envelopeScreen.classList.add('opened');
+            cardContainer.classList.remove('hidden-card');
+            cardContainer.classList.add('visible-card');
+            triggerSnowBurst();
+        }
+
+        function closeCardToEnvelope() {
+            envelopeScreen.classList.remove('opened');
+            cardContainer.classList.remove('visible-card');
+            cardContainer.classList.add('hidden-card');
+        }
+
+        openEnvelopeTrigger.addEventListener('click', openCard);
+        recloseEnvelopeBtn.addEventListener('click', closeCardToEnvelope);
+        replayBtn.addEventListener('click', () => {
+            triggerSnowBurst();
+        });
+
+        /* =========================================================
+           4. CUTE TAP SPARKLE EFFECT
+        ========================================================= */
+        const sparkleEmojis = ['✨', '❄️', '❤️', '⭐', '🎄'];
+        document.addEventListener('click', (e) => {
+            // Avoid spawning sparkles when clicking inside the QR modal
+            if (e.target.closest('#qr-modal > div')) return;
+            for (let i = 0; i < 4; i++) {
+                const sp = document.createElement('div');
+                sp.className = 'sparkle';
+                sp.textContent = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
+                sp.style.left = `${e.clientX}px`;
+                sp.style.top = `${e.clientY}px`;
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 45 + 20;
+                sp.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                sp.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                document.body.appendChild(sp);
+                setTimeout(() => sp.remove(), 900);
+            }
+        });
+
+        /* =========================================================
+           5. QR CODE MODAL & DOWNLOAD
+        ========================================================= */
+        const qrModal = document.getElementById('qr-modal');
+        const openQrBtn = document.getElementById('open-qr-btn');
+        const closeQrBtn = document.getElementById('close-qr-btn');
+        const downloadQrBtn = document.getElementById('download-qr-btn');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const copyFeedback = document.getElementById('copy-feedback');
+        let qrInstance = null;
+
+        function generateQR() {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            const currentUrl = window.location.href;
+            try {
+                qrInstance = new QRCode(qrContainer, {
+                    text: currentUrl,
+                    width: 170,
+                    height: 170,
+                    colorDark: '#1e293b',
+                    colorLight: '#fffbeb',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch (err) {
+                qrContainer.innerHTML = '<p class="text-xs text-red-500">Could not generate QR code.</p>';
+            }
+        }
+
+        openQrBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            generateQR();
+            qrModal.classList.remove('hidden');
+            qrModal.classList.add('flex');
+        });
+
+        function closeQrModal() {
+            qrModal.classList.add('hidden');
+            qrModal.classList.remove('flex');
+        }
+
+        closeQrBtn.addEventListener('click', closeQrModal);
+        qrModal.addEventListener('click', (e) => {
+            if (e.target === qrModal) closeQrModal();
+        });
+
+        downloadQrBtn.addEventListener('click', () => {
+            const qrCanvas = document.querySelector('#qrcode canvas');
+            const qrImg = document.querySelector('#qrcode img');
+            let dataUrl = '';
+            if (qrCanvas) {
+                dataUrl = qrCanvas.toDataURL('image/png');
+            } else if (qrImg && qrImg.src) {
+                dataUrl = qrImg.src;
+            }
+            if (dataUrl) {
+                const link = document.createElement('a');
+                link.download = 'merry-christmas-card-qr.png';
+                link.href = dataUrl;
+                link.click();
+            }
+        });
+
+        copyLinkBtn.addEventListener('click', () => {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                copyFeedback.classList.remove('opacity-0');
+                setTimeout(() => copyFeedback.classList.add('opacity-0'), 2200);
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        /* =========================================================
+           INIT ON LOAD
+        ========================================================= */
+        window.onload = function () {
+            createStars();
+            initSnow();
+            animateSnow();
+        };
+    </script>
+</body>
+</html>
